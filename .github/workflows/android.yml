@@ -17,6 +17,8 @@ jobs:
       ANDROID_HOME: /tmp/android-sdk
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
