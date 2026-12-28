@@ -1,0 +1,35 @@
+# Dell C1765 Druck
+
+Eine schlanke native Android-App für den Dell C1765nfw im Heimnetz. Sie unterstützt A4, Schwarz-weiß und Farbe sowie PDFs und Bilder. Es werden keine Cloud-Dienste und kein zusätzlicher Printserver verwendet.
+
+## Verwendung
+
+1. IP-Adresse oder Hostname des Druckers eingeben.
+2. Eine PDF- oder Bilddatei auswählen.
+3. Schwarz-weiß oder Farbe wählen und **Drucken** tippen.
+
+Der Drucker wird über TCP Port 9100 angesprochen. PDF-Seiten werden nacheinander als separate Druckaufträge gesendet. Scanner, Fax, Duplex und weitere Papierformate sind nicht enthalten.
+
+## Build
+
+Voraussetzungen: JDK 17, Android SDK Platform 35, Build-Tools 35.0.0, CMake 3.22.1 und Android NDK 27.0.12077973.
+
+```sh
+export ANDROID_HOME=/pfad/zum/android-sdk
+./gradlew :app:assembleDebug
+```
+
+Das APK liegt anschließend unter `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Tests
+
+```sh
+tests/run_native_tests.sh
+./gradlew :app:testDebugUnitTest
+```
+
+Die nativen Tests prüfen die HBPL-Struktur und decodieren die erzeugten Testseiten mit dem upstream `hbpldecode`-Werkzeug. Ein finaler Drucktest mit dem konkreten Drucker und Android-Gerät ist weiterhin erforderlich.
+
+## Technik und Lizenz
+
+Die App rendert Seiten mit 300 dpi auf A4 und kodiert sie für den C1765nfw mit 1200 × 600 dpi als HBPL/JBIG1. Der native Encoder verwendet unveränderte Quellen aus `foo2zjs`/`jbig-kit`; siehe `THIRD_PARTY_NOTICES.md`. Das Projekt steht unter GPL-3.0.
