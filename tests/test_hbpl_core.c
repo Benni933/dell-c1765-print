@@ -23,7 +23,7 @@ static void check_page(const unsigned char *data, size_t size, int color) {
     assert(offset + 64 <= size);
     const unsigned char *page = data + offset;
     assert(page[0] == 0x1B && page[1] == 'P' && page[2] == 'S' && page[3] == 60);
-    assert(read_le32(page + 4) == 128);
+    assert(read_le32(page + 4) == 64);
     assert(read_le32(page + 8) == 128);
     assert(page[20] == 1);
     assert(page[21] == 1);

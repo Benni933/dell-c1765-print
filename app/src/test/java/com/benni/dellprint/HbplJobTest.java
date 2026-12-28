@@ -30,6 +30,6 @@ public class HbplJobTest {
         byte[] job = HbplJob.createJob(new byte[]{1, 2, 3}, true);
         String text = new String(job, StandardCharsets.US_ASCII);
         assertTrue(text.contains("@PJL SET RENDERMODE=COLOR\r\n"));
-        assertTrue(text.contains("@PJL SET BITSPERPIXEL=1\r\n"));
+        assertTrue(text.contains("@PJL SET BITSPERPIXEL=2\r\n"));
     }
 }

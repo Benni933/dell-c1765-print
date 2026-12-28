@@ -18,7 +18,7 @@ public final class HbplJob {
                 + "@PJL SET MEDIASOURCE=0\r\n"
                 + "@PJL SET RENDERMODE=" + (color ? "COLOR" : "GRAYSCALE") + "\r\n"
                 + "@PJL SET RESOLUTION=600\r\n"
-                + "@PJL SET BITSPERPIXEL=1\r\n"
+                + "@PJL SET BITSPERPIXEL=2\r\n"
                 + "@PJL SET COPIES=1\r\n"
                 + "@PJL ENTER LANGUAGE=HBPL\r\n";
         writeAscii(output, header);

@@ -176,7 +176,7 @@ static void configure_encoder(int target_width, int target_height, int color, in
     MediaCode = 1;
     ResX = 1200;
     ResY = 600;
-    Bpp = 1;
+    Bpp = ResX / ResY;
     Mode = color ? 2 : 1;
     Copies = 1;
     Duplex = DMDUPLEX_OFF;

@@ -29,7 +29,7 @@ int main(int argc, char **argv) {
     size_t offset = output[0] == 0x1B && output[1] == 'D' && output[2] == 'M' ? 8 : 0;
     const unsigned char *page = output + offset;
     assert(page[0] == 0x1B && page[1] == 'P' && page[2] == 'S' && page[3] == 60);
-    assert(read_le32(page + 4) == 9984);
+    assert(read_le32(page + 4) == 4992);
     assert(read_le32(page + 8) == 7016);
     assert(page[20] == 1 && page[21] == 1);
     assert(page[22] == (color ? 1 : 0));
