@@ -6,7 +6,9 @@
     <string name="printer_address_hint">Zum Beispiel 192.168.1.50</string>
     <string name="choose_file">PDF oder Bild auswählen</string>
     <string name="no_file">Keine Datei ausgewählt</string>
-    <string name="paper_a4">Papierformat: A4</string>
+    <string name="orientation">Ausrichtung</string>
+    <string name="portrait">Hochformat</string>
+    <string name="landscape">Querformat</string>
     <string name="color_mode">Druckmodus</string>
     <string name="monochrome">Schwarz-weiß</string>
     <string name="color">Farbe</string>

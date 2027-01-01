@@ -51,8 +51,29 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="@string/paper_a4"
+            android:text="@string/orientation"
             android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/orientation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/radio_portrait"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/portrait" />
+
+            <RadioButton
+                android:id="@+id/radio_landscape"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="@string/landscape" />
+        </RadioGroup>
 
         <TextView
             android:layout_width="wrap_content"

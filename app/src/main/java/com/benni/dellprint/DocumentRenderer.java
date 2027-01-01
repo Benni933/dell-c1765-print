@@ -24,11 +24,12 @@ public final class DocumentRenderer {
         void onPage(Bitmap bitmap, int pageIndex) throws Exception;
     }
 
-    public static void render(Context context, Uri uri, PageCallback callback) throws Exception {
+    public static void render(Context context, Uri uri, boolean landscape, PageCallback callback)
+            throws Exception {
         if (isPdf(context, uri)) {
-            renderPdf(context, uri, callback);
+            renderPdf(context, uri, landscape, callback);
         } else {
-            renderImage(context, uri, callback);
+            renderImage(context, uri, landscape, callback);
         }
     }
 
@@ -58,33 +59,36 @@ public final class DocumentRenderer {
         }
     }
 
-    private static void renderPdf(Context context, Uri uri, PageCallback callback) throws Exception {
+    private static void renderPdf(Context context, Uri uri, boolean landscape, PageCallback callback)
+            throws Exception {
         ParcelFileDescriptor descriptor = context.getContentResolver().openFileDescriptor(uri, "r");
         if (descriptor == null) {
             throw new IOException("PDF konnte nicht geöffnet werden");
         }
+        int pageWidth = getPageWidth(landscape);
+        int pageHeight = getPageHeight(landscape);
         try (ParcelFileDescriptor closeable = descriptor;
              PdfRenderer renderer = new PdfRenderer(descriptor)) {
             for (int index = 0; index < renderer.getPageCount(); index++) {
                 PdfRenderer.Page page = renderer.openPage(index);
                 Bitmap pageBitmap = null;
-                Bitmap a4Bitmap = null;
+                Bitmap outputBitmap = null;
                 try {
-                    int[] size = fitSize(page.getWidth(), page.getHeight());
+                    int[] size = fitSize(page.getWidth(), page.getHeight(), pageWidth, pageHeight);
                     pageBitmap = Bitmap.createBitmap(size[0], size[1], Bitmap.Config.ARGB_8888);
                     pageBitmap.eraseColor(Color.WHITE);
                     page.render(pageBitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT);
-                    a4Bitmap = newA4Bitmap();
-                    Canvas canvas = new Canvas(a4Bitmap);
-                    canvas.drawBitmap(pageBitmap, (A4_WIDTH - size[0]) / 2.0f,
-                            (A4_HEIGHT - size[1]) / 2.0f, null);
-                    callback.onPage(a4Bitmap, index);
+                    outputBitmap = newPageBitmap(pageWidth, pageHeight);
+                    Canvas canvas = new Canvas(outputBitmap);
+                    canvas.drawBitmap(pageBitmap, (pageWidth - size[0]) / 2.0f,
+                            (pageHeight - size[1]) / 2.0f, null);
+                    callback.onPage(outputBitmap, index);
                 } finally {
                     if (pageBitmap != null) {
                         pageBitmap.recycle();
                     }
-                    if (a4Bitmap != null) {
-                        a4Bitmap.recycle();
+                    if (outputBitmap != null) {
+                        outputBitmap.recycle();
                     }
                     page.close();
                 }
@@ -92,7 +96,8 @@ public final class DocumentRenderer {
         }
     }
 
-    private static void renderImage(Context context, Uri uri, PageCallback callback) throws Exception {
+    private static void renderImage(Context context, Uri uri, boolean landscape, PageCallback callback)
+            throws Exception {
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
         try (InputStream input = context.getContentResolver().openInputStream(uri)) {
@@ -104,7 +109,9 @@ public final class DocumentRenderer {
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
             throw new IOException(context.getString(R.string.unsupported_file));
         }
-        int[] size = fitSize(bounds.outWidth, bounds.outHeight);
+        int pageWidth = getPageWidth(landscape);
+        int pageHeight = getPageHeight(landscape);
+        int[] size = fitSize(bounds.outWidth, bounds.outHeight, pageWidth, pageHeight);
         int sample = 1;
         while (bounds.outWidth / (sample * 2) >= size[0]
                 && bounds.outHeight / (sample * 2) >= size[1]) {
@@ -123,32 +130,40 @@ public final class DocumentRenderer {
         if (decoded == null) {
             throw new IOException("Bild konnte nicht dekodiert werden");
         }
-        Bitmap a4Bitmap = null;
+        Bitmap outputBitmap = null;
         try {
-            a4Bitmap = newA4Bitmap();
-            Canvas canvas = new Canvas(a4Bitmap);
+            outputBitmap = newPageBitmap(pageWidth, pageHeight);
+            Canvas canvas = new Canvas(outputBitmap);
             Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
-            int left = (A4_WIDTH - size[0]) / 2;
-            int top = (A4_HEIGHT - size[1]) / 2;
+            int left = (pageWidth - size[0]) / 2;
+            int top = (pageHeight - size[1]) / 2;
             canvas.drawBitmap(decoded, null, new android.graphics.Rect(left, top,
                     left + size[0], top + size[1]), paint);
-            callback.onPage(a4Bitmap, 0);
+            callback.onPage(outputBitmap, 0);
         } finally {
             decoded.recycle();
-            if (a4Bitmap != null) {
-                a4Bitmap.recycle();
+            if (outputBitmap != null) {
+                outputBitmap.recycle();
             }
         }
     }
 
-    private static Bitmap newA4Bitmap() {
-        Bitmap bitmap = Bitmap.createBitmap(A4_WIDTH, A4_HEIGHT, Bitmap.Config.ARGB_8888);
+    private static int getPageWidth(boolean landscape) {
+        return landscape ? A4_HEIGHT : A4_WIDTH;
+    }
+
+    private static int getPageHeight(boolean landscape) {
+        return landscape ? A4_WIDTH : A4_HEIGHT;
+    }
+
+    private static Bitmap newPageBitmap(int width, int height) {
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         bitmap.eraseColor(Color.WHITE);
         return bitmap;
     }
 
-    private static int[] fitSize(int width, int height) {
-        float scale = Math.min(A4_WIDTH / (float) width, A4_HEIGHT / (float) height);
+    private static int[] fitSize(int width, int height, int pageWidth, int pageHeight) {
+        float scale = Math.min(pageWidth / (float) width, pageHeight / (float) height);
         return new int[]{Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))};
     }
 }

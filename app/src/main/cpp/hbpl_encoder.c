@@ -4,8 +4,10 @@
 
 #include "hbpl_core.h"
 
-#define TARGET_WIDTH 9921
-#define TARGET_HEIGHT 7016
+#define PORTRAIT_TARGET_WIDTH 9921
+#define PORTRAIT_TARGET_HEIGHT 7016
+#define LANDSCAPE_TARGET_WIDTH 14031
+#define LANDSCAPE_TARGET_HEIGHT 4961
 
 static void throw_runtime(JNIEnv *env, const char *message) {
     jclass exception = (*env)->FindClass(env, "java/lang/RuntimeException");
@@ -17,7 +19,7 @@ static void throw_runtime(JNIEnv *env, const char *message) {
 JNIEXPORT jbyteArray JNICALL
 Java_com_benni_dellprint_NativeEncoder_encodePage(JNIEnv *env, jclass type, jintArray pixels,
                                                    jint width, jint height, jboolean color,
-                                                   jint page_index) {
+                                                   jboolean landscape, jint page_index) {
     (void) type;
     if (pixels == NULL || width <= 0 || height <= 0) {
         throw_runtime(env, "Ungültiges Bild");
@@ -35,7 +37,9 @@ Java_com_benni_dellprint_NativeEncoder_encodePage(JNIEnv *env, jclass type, jint
     unsigned char *output = NULL;
     size_t output_size = 0;
     int result = hbpl_encode_page((const uint32_t *) data, width, height, width,
-            TARGET_WIDTH, TARGET_HEIGHT, color ? 1 : 0, page_index, &output, &output_size);
+            landscape ? LANDSCAPE_TARGET_WIDTH : PORTRAIT_TARGET_WIDTH,
+            landscape ? LANDSCAPE_TARGET_HEIGHT : PORTRAIT_TARGET_HEIGHT,
+            color ? 1 : 0, page_index, &output, &output_size);
     (*env)->ReleaseIntArrayElements(env, pixels, data, JNI_ABORT);
     if (result != 0) {
         free(output);
