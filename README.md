@@ -1,14 +1,26 @@
 # Dell C1765 Druck
 
-Eine schlanke native Android-App für den Dell C1765nfw im Heimnetz. Sie unterstützt A4 im Hoch- und Querformat, Schwarz-weiß und Farbe sowie PDFs und Bilder. Es werden keine Cloud-Dienste und kein zusätzlicher Printserver verwendet.
+Eine schlanke native Android-App für den Dell C1765nfw im Heimnetz. Sie druckt PDFs und Bilder auf A4 im Hoch- oder Querformat, schwarz-weiß oder farbig. Es werden keine Cloud-Dienste und kein zusätzlicher Printserver verwendet.
+
+## Funktionen
+
+- PDF- und Bilddateien
+- A4 im Hoch- und Querformat
+- Schwarz-weiß und Farbdruck
+- direkte Übertragung an den Drucker über TCP Port 9100
 
 ## Verwendung
 
 1. IP-Adresse oder Hostname des Druckers eingeben.
 2. Eine PDF- oder Bilddatei auswählen.
-3. Hochformat oder Querformat sowie Schwarz-weiß oder Farbe wählen und **Drucken** tippen.
+3. **Hochformat** oder **Querformat** wählen.
+4. **Schwarz-weiß** oder **Farbe** wählen und **Drucken** tippen.
 
 Der Drucker wird über TCP Port 9100 angesprochen. PDF-Seiten werden nacheinander als separate Druckaufträge gesendet. Scanner, Fax, Duplex und weitere Papierformate sind nicht enthalten.
+
+## APK herunterladen
+
+Der GitHub-Actions-Workflow baut die App und stellt die Debug-APK als Artefakt bereit. Nach einem erfolgreichen CI-Lauf unter **Artifacts** die Datei `dell-c1765-print-debug-apk.zip` herunterladen und entpacken. Darin befindet sich `app-debug.apk`.
 
 ## Build
 
@@ -25,11 +37,13 @@ Das APK liegt anschließend unter `app/build/outputs/apk/debug/app-debug.apk`.
 
 ```sh
 tests/run_native_tests.sh
+tests/run_a4_test.sh
 ./gradlew :app:testDebugUnitTest
+./gradlew :app:lintDebug
 ```
 
-Die nativen Tests prüfen die HBPL-Struktur und decodieren die erzeugten Testseiten mit dem upstream `hbpldecode`-Werkzeug. Ein finaler Drucktest mit dem konkreten Drucker und Android-Gerät ist weiterhin erforderlich.
+Die nativen Tests prüfen die HBPL-Struktur einschließlich Hoch- und Querformat und decodieren die erzeugten Testseiten mit dem Upstream-Werkzeug `hbpldecode`. Ein finaler Drucktest mit dem konkreten Drucker und Android-Gerät ist weiterhin erforderlich.
 
 ## Technik und Lizenz
 
-Die App rendert Seiten mit 300 dpi auf A4 im Hoch- oder Querformat und kodiert sie für den C1765nfw mit 1200 × 600 dpi als HBPL/JBIG1. Der native Encoder verwendet unveränderte Quellen aus `foo2zjs`/`jbig-kit`; siehe `THIRD_PARTY_NOTICES.md`. Das Projekt steht unter GPL-3.0.
+Die App rendert Seiten mit 300 dpi auf A4 im Hoch- oder Querformat und kodiert sie für den C1765nfw mit 1200 × 600 dpi als HBPL/JBIG1. Der native Encoder verwendet Quellen aus `foo2zjs`/`jbig-kit`; siehe `THIRD_PARTY_NOTICES.md`. Das Projekt steht unter GPL-3.0.
