@@ -5,6 +5,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.pdf.PdfRenderer;
 import android.net.Uri;
@@ -67,25 +68,21 @@ public final class DocumentRenderer {
              PdfRenderer renderer = new PdfRenderer(descriptor)) {
             for (int index = 0; index < renderer.getPageCount(); index++) {
                 PdfRenderer.Page page = renderer.openPage(index);
-                Bitmap pageBitmap = null;
                 Bitmap outputBitmap = null;
                 try {
                     int[] pageSize = getPageSize(page.getWidth(), page.getHeight());
                     int pageWidth = pageSize[0];
                     int pageHeight = pageSize[1];
-                    int[] size = fitSize(page.getWidth(), page.getHeight(), pageWidth, pageHeight);
-                    pageBitmap = Bitmap.createBitmap(size[0], size[1], Bitmap.Config.ARGB_8888);
-                    pageBitmap.eraseColor(Color.WHITE);
-                    page.render(pageBitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT);
                     outputBitmap = newPageBitmap(pageWidth, pageHeight);
-                    Canvas canvas = new Canvas(outputBitmap);
-                    canvas.drawBitmap(pageBitmap, (pageWidth - size[0]) / 2.0f,
-                            (pageHeight - size[1]) / 2.0f, null);
+                    float scale = Math.min(pageWidth / (float) page.getWidth(),
+                            pageHeight / (float) page.getHeight());
+                    Matrix transform = new Matrix();
+                    transform.postScale(scale, scale);
+                    transform.postTranslate((pageWidth - page.getWidth() * scale) / 2.0f,
+                            (pageHeight - page.getHeight() * scale) / 2.0f);
+                    page.render(outputBitmap, null, transform, PdfRenderer.Page.RENDER_MODE_FOR_PRINT);
                     callback.onPage(outputBitmap, index);
                 } finally {
-                    if (pageBitmap != null) {
-                        pageBitmap.recycle();
-                    }
                     if (outputBitmap != null) {
                         outputBitmap.recycle();
                     }
