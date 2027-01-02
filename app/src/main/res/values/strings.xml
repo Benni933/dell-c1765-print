@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dell C1765 Druck</string>
+    <string name="title">Einfach drucken</string>
+    <string name="printer_address">IP-Adresse oder Hostname des Druckers</string>
+    <string name="printer_address_hint">Zum Beispiel 192.168.1.50</string>
+    <string name="choose_file">PDF oder Bild auswählen</string>
+    <string name="no_file">Keine Datei ausgewählt</string>
+    <string name="paper_a4">Papierformat: A4</string>
+    <string name="color_mode">Druckmodus</string>
+    <string name="monochrome">Schwarz-weiß</string>
+    <string name="color">Farbe</string>
+    <string name="print">Drucken</string>
+    <string name="printing">Druckauftrag wird vorbereitet …</string>
+    <string name="print_success">Druckauftrag wurde an den Drucker gesendet.</string>
+    <string name="select_file_first">Bitte zuerst eine PDF- oder Bilddatei auswählen.</string>
+    <string name="enter_address">Bitte die IP-Adresse oder den Hostname des Druckers eingeben.</string>
+    <string name="unsupported_file">Die ausgewählte Datei ist weder eine PDF noch ein unterstütztes Bild.</string>
+    <string name="error_message">Fehler: %1$s</string>
+</resources>
