@@ -1,12 +1,12 @@
 # Dell C1765 Druck
 
-Eine schlanke native Android-App für den Dell C1765nfw im Heimnetz. Sie unterstützt A4 im Hoch- und Querformat, Schwarz-weiß und Farbe sowie PDFs und Bilder. Es werden keine Cloud-Dienste und kein zusätzlicher Printserver verwendet.
+Eine schlanke native Android-App für den Dell C1765nfw im Heimnetz. Sie unterstützt A4, Schwarz-weiß und Farbe sowie PDFs und Bilder. Es werden keine Cloud-Dienste und kein zusätzlicher Printserver verwendet.
 
 ## Verwendung
 
 1. IP-Adresse oder Hostname des Druckers eingeben.
 2. Eine PDF- oder Bilddatei auswählen.
-3. Hochformat oder Querformat sowie Schwarz-weiß oder Farbe wählen und **Drucken** tippen.
+3. Schwarz-weiß oder Farbe wählen und **Drucken** tippen.
 
 Der Drucker wird über TCP Port 9100 angesprochen. PDF-Seiten werden nacheinander als separate Druckaufträge gesendet. Scanner, Fax, Duplex und weitere Papierformate sind nicht enthalten.
 
@@ -32,4 +32,4 @@ Die nativen Tests prüfen die HBPL-Struktur und decodieren die erzeugten Testsei
 
 ## Technik und Lizenz
 
-Die App rendert Seiten mit 300 dpi auf A4 im Hoch- oder Querformat und kodiert sie für den C1765nfw mit 1200 × 600 dpi als HBPL/JBIG1. Der native Encoder verwendet unveränderte Quellen aus `foo2zjs`/`jbig-kit`; siehe `THIRD_PARTY_NOTICES.md`. Das Projekt steht unter GPL-3.0.
+Die App rendert Seiten mit 300 dpi auf A4 und kodiert sie für den C1765nfw mit 1200 × 600 dpi als HBPL/JBIG1. Der native Encoder verwendet unveränderte Quellen aus `foo2zjs`/`jbig-kit`; siehe `THIRD_PARTY_NOTICES.md`. Das Projekt steht unter GPL-3.0.

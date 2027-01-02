@@ -8,6 +8,5 @@ public final class NativeEncoder {
     private NativeEncoder() {
     }
 
-    public static native byte[] encodePage(int[] argbPixels, int width, int height, boolean color,
-            boolean landscape, int pageIndex);
+    public static native byte[] encodePage(int[] argbPixels, int width, int height, boolean color, int pageIndex);
 }

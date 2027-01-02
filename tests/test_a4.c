@@ -42,18 +42,6 @@ int main(int argc, char **argv) {
     assert(fwrite(output, 1, output_size, file) == output_size);
     assert(fclose(file) == 0);
     free(output);
-    unsigned char *landscape = NULL;
-    size_t landscape_size = 0;
-    assert(hbpl_encode_page(pixels, 64, 64, 64, 14031, 4961, color, 0,
-            &landscape, &landscape_size) == 0);
-    size_t landscape_offset = landscape[0] == 0x1B && landscape[1] == 'D'
-            && landscape[2] == 'M' ? 8 : 0;
-    const unsigned char *landscape_page = landscape + landscape_offset;
-    assert(landscape_page[0] == 0x1B && landscape_page[1] == 'P'
-            && landscape_page[2] == 'S' && landscape_page[3] == 60);
-    assert(read_le32(landscape_page + 4) == 7040);
-    assert(read_le32(landscape_page + 8) == 4961);
-    free(landscape);
     printf("A4 %s test passed: %zu bytes\n", color ? "color" : "mono", output_size);
     return 0;
 }
