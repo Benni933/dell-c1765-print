@@ -13,8 +13,10 @@ Eine schlanke native Android-App für den Dell C1765nfw im Heimnetz. Sie druckt 
 
 1. IP-Adresse oder Hostname des Druckers eingeben.
 2. Eine PDF- oder Bilddatei auswählen.
-3. **Hochformat** oder **Querformat** wählen.
+3. Die Ausrichtung wird pro Seite automatisch als Hoch- oder Querformat erkannt.
 4. **Schwarz-weiß** oder **Farbe** wählen und **Drucken** tippen.
+
+Der Inhalt wird auf die erkannte A4-Seitenausrichtung skaliert.
 
 Der Drucker wird über TCP Port 9100 angesprochen. PDF-Seiten werden nacheinander als separate Druckaufträge gesendet. Scanner, Fax, Duplex und weitere Papierformate sind nicht enthalten.
 

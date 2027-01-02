@@ -23,7 +23,6 @@ public class MainActivity extends Activity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private EditText addressInput;
     private RadioGroup colorMode;
-    private RadioGroup orientation;
     private Button selectFileButton;
     private Button printButton;
     private ProgressBar progress;
@@ -38,7 +37,6 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         addressInput = findViewById(R.id.printer_address);
         colorMode = findViewById(R.id.color_mode);
-        orientation = findViewById(R.id.orientation);
         selectFileButton = findViewById(R.id.select_file);
         printButton = findViewById(R.id.print);
         progress = findViewById(R.id.progress);
@@ -48,9 +46,6 @@ public class MainActivity extends Activity {
         addressInput.setText(preferences.getString("host", ""));
         if (preferences.getInt("color", 0) == 1) {
             colorMode.check(R.id.radio_color);
-        }
-        if (preferences.getInt("landscape", 0) == 1) {
-            orientation.check(R.id.radio_landscape);
         }
         String uri = preferences.getString("uri", null);
         if (uri != null) {
@@ -119,16 +114,15 @@ public class MainActivity extends Activity {
         }
         final Uri uri = selectedUri;
         final boolean color = colorMode.getCheckedRadioButtonId() == R.id.radio_color;
-        final boolean landscape = orientation.getCheckedRadioButtonId() == R.id.radio_landscape;
-        preferences.edit().putString("host", host).putInt("color", color ? 1 : 0)
-                .putInt("landscape", landscape ? 1 : 0).apply();
+        preferences.edit().putString("host", host).putInt("color", color ? 1 : 0).apply();
         setPrinting(true);
         status.setText(R.string.printing);
         executor.execute(() -> {
             try {
-                DocumentRenderer.render(getApplicationContext(), uri, landscape, (bitmap, pageIndex) -> {
+                DocumentRenderer.render(getApplicationContext(), uri, (bitmap, pageIndex) -> {
                     int width = bitmap.getWidth();
                     int height = bitmap.getHeight();
+                    boolean landscape = width > height;
                     int[] pixels = new int[width * height];
                     bitmap.getPixels(pixels, 0, width, 0, 0, width, height);
                     byte[] page = NativeEncoder.encodePage(pixels, width, height, color, landscape, 0);
