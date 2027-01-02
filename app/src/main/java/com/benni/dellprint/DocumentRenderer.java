@@ -24,11 +24,12 @@ public final class DocumentRenderer {
         void onPage(Bitmap bitmap, int pageIndex) throws Exception;
     }
 
-    public static void render(Context context, Uri uri, PageCallback callback) throws Exception {
+    public static void render(Context context, Uri uri, boolean landscape, PageCallback callback)
+            throws Exception {
         if (isPdf(context, uri)) {
-            renderPdf(context, uri, callback);
+            renderPdf(context, uri, landscape, callback);
         } else {
-            renderImage(context, uri, callback);
+            renderImage(context, uri, landscape, callback);
         }
     }
 
@@ -58,11 +59,14 @@ public final class DocumentRenderer {
         }
     }
 
-    private static void renderPdf(Context context, Uri uri, PageCallback callback) throws Exception {
+    private static void renderPdf(Context context, Uri uri, boolean landscape, PageCallback callback)
+            throws Exception {
         ParcelFileDescriptor descriptor = context.getContentResolver().openFileDescriptor(uri, "r");
         if (descriptor == null) {
             throw new IOException("PDF konnte nicht geöffnet werden");
         }
+        int pageWidth = getPageWidth(landscape);
+        int pageHeight = getPageHeight(landscape);
         try (ParcelFileDescriptor closeable = descriptor;
              PdfRenderer renderer = new PdfRenderer(descriptor)) {
             for (int index = 0; index < renderer.getPageCount(); index++) {
@@ -70,9 +74,6 @@ public final class DocumentRenderer {
                 Bitmap pageBitmap = null;
                 Bitmap outputBitmap = null;
                 try {
-                    int[] pageSize = getPageSize(page.getWidth(), page.getHeight());
-                    int pageWidth = pageSize[0];
-                    int pageHeight = pageSize[1];
                     int[] size = fitSize(page.getWidth(), page.getHeight(), pageWidth, pageHeight);
                     pageBitmap = Bitmap.createBitmap(size[0], size[1], Bitmap.Config.ARGB_8888);
                     pageBitmap.eraseColor(Color.WHITE);
@@ -95,7 +96,8 @@ public final class DocumentRenderer {
         }
     }
 
-    private static void renderImage(Context context, Uri uri, PageCallback callback) throws Exception {
+    private static void renderImage(Context context, Uri uri, boolean landscape, PageCallback callback)
+            throws Exception {
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
         try (InputStream input = context.getContentResolver().openInputStream(uri)) {
@@ -107,9 +109,8 @@ public final class DocumentRenderer {
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
             throw new IOException(context.getString(R.string.unsupported_file));
         }
-        int[] pageSize = getPageSize(bounds.outWidth, bounds.outHeight);
-        int pageWidth = pageSize[0];
-        int pageHeight = pageSize[1];
+        int pageWidth = getPageWidth(landscape);
+        int pageHeight = getPageHeight(landscape);
         int[] size = fitSize(bounds.outWidth, bounds.outHeight, pageWidth, pageHeight);
         int sample = 1;
         while (bounds.outWidth / (sample * 2) >= size[0]
@@ -147,9 +148,12 @@ public final class DocumentRenderer {
         }
     }
 
-    private static int[] getPageSize(int sourceWidth, int sourceHeight) {
-        boolean landscape = sourceWidth > sourceHeight;
-        return new int[]{landscape ? A4_HEIGHT : A4_WIDTH, landscape ? A4_WIDTH : A4_HEIGHT};
+    private static int getPageWidth(boolean landscape) {
+        return landscape ? A4_HEIGHT : A4_WIDTH;
+    }
+
+    private static int getPageHeight(boolean landscape) {
+        return landscape ? A4_WIDTH : A4_HEIGHT;
     }
 
     private static Bitmap newPageBitmap(int width, int height) {
